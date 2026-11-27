@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { JustinkFooterBanner } from "./justink/justink-footer-banner";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border px-4 py-5 md:px-8">
-      <div className="flex flex-col gap-6 text-xs text-black w-full">
+    <footer className="border-t border-border">
+      <JustinkFooterBanner />
+      <div className="px-4 py-5 md:px-8">
+        <div className="flex flex-col gap-6 text-xs text-black w-full">
         <div className="max-w-md md:max-w-none">
           <div className="max-w-[400px]">
             <p>
@@ -46,6 +49,7 @@ export function SiteFooter() {
               Licenses
             </Link>
           </nav>
+        </div>
         </div>
       </div>
     </footer>

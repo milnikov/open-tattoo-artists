@@ -18,6 +18,8 @@
     "@vercel/speed-insights": "^2.0.0",
     "globe.gl": "^2.45.0",
     "h3-js": "^4.4.0",
+    "@react-three/drei": "^10.7.7",
+    "@react-three/fiber": "^9.6.1",
     "lucide-react": "^0.577.0",
     "next": "^16.1.6",
     "react": "^18.x",
@@ -26,6 +28,7 @@
   },
   "devDependencies": {
     "@types/node": "^20",
+    "@types/three": "^0.183.0",
     "@types/react": "^18",
     "@types/react-dom": "^18",
     "autoprefixer": "^10.4.0",
