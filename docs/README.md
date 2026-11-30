@@ -13,6 +13,7 @@
 | [PRIVACY.md](./PRIVACY.md) | What is stored where |
 | [LICENSES.md](./LICENSES.md) | Code, data, images |
 | [POST_MVP_PLAN.md](./POST_MVP_PLAN.md) | Future ideas |
+| [packages/social/README.md](../packages/social/README.md) | Instagram carousel autoposter (daily job) |
 | [VALIDATION_REPORT.md](./VALIDATION_REPORT.md) | One-off styles/location audit (historical) |
 
 Schemas: `packages/schema/`. Supabase: `supabase/`. Scraper details: `packages/scraper/README.md`.

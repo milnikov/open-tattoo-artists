@@ -1,0 +1,78 @@
+# Daily Instagram carousel (packages/social). Enable with repo variable SOCIAL_PUBLISH_ENABLED=true.
+name: instagram-post
+on:
+  schedule:
+    - cron: "17 12 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Render and upload without publishing to Instagram
+        type: boolean
+        default: true
+      city:
+        description: Force city (optional)
+        type: string
+        default: ""
+      style:
+        description: Force style slug e.g. fineline (optional)
+        type: string
+        default: ""
+      country:
+        description: Country when forcing city/style
+        type: string
+        default: "United Kingdom"
+
+concurrency:
+  group: instagram-post
+  cancel-in-progress: false
+
+jobs:
+  post:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      vars.SOCIAL_PUBLISH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: packages/social/package-lock.json
+
+      - name: Install dependencies
+        working-directory: packages/social
+        run: |
+          npm ci 2>/dev/null || npm install
+          npx playwright install chromium --with-deps
+
+      - name: Run social job
+        working-directory: packages/social
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
+          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_APP_SECRET: ${{ secrets.INSTAGRAM_APP_SECRET }}
+          INSTAGRAM_GRAPH_HOST: ${{ secrets.INSTAGRAM_GRAPH_HOST }}
+          SITE_ORIGIN: https://thetattoo.world
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || (vars.SOCIAL_PUBLISH_ENABLED != 'true' && '1' || '') }}
+          SOCIAL_PUBLISH_ENABLED: ${{ github.event_name == 'schedule' && vars.SOCIAL_PUBLISH_ENABLED == 'true' && '1' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run && '1' || '') }}
+        run: |
+          ARGS=""
+          if [ -n "${{ inputs.city }}" ] && [ -n "${{ inputs.style }}" ]; then
+            ARGS="--city ${{ inputs.city }} --style ${{ inputs.style }} --country ${{ inputs.country }}"
+          fi
+          if [ "$SOCIAL_PUBLISH_ENABLED" = "1" ]; then
+            npm run run -- --publish $ARGS
+          else
+            npm run run -- --dry-run $ARGS
+          fi
