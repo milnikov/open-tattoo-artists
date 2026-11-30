@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import ws from "ws";
 import { comboKey } from "./slug.js";
 import type {
   CityStyleCombo,
@@ -35,7 +36,11 @@ export function createServiceClient(): SupabaseClient {
   return createClient(
     requireEnv("SUPABASE_URL"),
     requireEnv("SUPABASE_SERVICE_ROLE_KEY"),
-    { auth: { persistSession: false, autoRefreshToken: false } }
+    {
+      auth: { persistSession: false, autoRefreshToken: false },
+      // Node < 22 has no global WebSocket; Supabase realtime-js still loads at init.
+      realtime: { transport: ws as unknown as typeof WebSocket },
+    }
   );
 }
 
